@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K&amp;M — Studio Nail Design</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .cenario-nails {
+            position: relative;
+            min-height: 100vh;
+            background: linear-gradient(155deg, #F5E6DE 0%, #ECD8CC 48%, #E3D3C3 100%);
+            overflow-x: hidden;
+        }
+        .fundo-ilustrado {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .conteudo-site {
+            position: relative;
+            z-index: 10;
+        }
+        .ornamento-divisor {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 14px 0;
+        }
+        .ornamento-divisor::before,
+        .ornamento-divisor::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            max-width: 80px;
+            background: linear-gradient(90deg, transparent, #B38B59, transparent);
+        }
+        .card-boutique {
+            position: relative;
+            background:
+                linear-gradient(90deg, #C99E6B 0%, #E7CBA9 35%, #7B8E4D 70%, #C99E6B 100%) top / 100% 4px no-repeat,
+                radial-gradient(circle at top right, rgba(217, 175, 130, 0.22), transparent 55%),
+                radial-gradient(circle at bottom left, rgba(110, 128, 67, 0.14), transparent 55%),
+                linear-gradient(180deg, #FFFDF9 0%, #FCF7F1 100%);
+            border: 1.5px solid #D3B89C;
+            overflow: hidden;
+            box-shadow:
+                0 16px 36px -14px rgba(45, 31, 24, 0.18),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+                inset 0 0 24px rgba(196, 154, 108, 0.08);
+        }
+        .card-nail-art-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.16;
+        }
+        .card-conteudo {
+            position: relative;
+            z-index: 2;
+        }
+        .cantoneira-tl,
+        .cantoneira-tr,
+        .cantoneira-bl,
+        .cantoneira-br {
+            position: absolute;
+            width: 13px;
+            height: 13px;
+            pointer-events: none;
+            z-index: 3;
+            opacity: 0.72;
+        }
+        .cantoneira-tl {
+            top: 13px;
+            left: 13px;
+            border-top: 1.5px solid #B38B59;
+            border-left: 1.5px solid #B38B59;
+            border-top-left-radius: 6px;
+        }
+        .cantoneira-tr {
+            top: 13px;
+            right: 13px;
+            border-top: 1.5px solid #B38B59;
+            border-right: 1.5px solid #B38B59;
+            border-top-right-radius: 6px;
+        }
+        .cantoneira-bl {
+            bottom: 13px;
+            left: 13px;
+            border-bottom: 1.5px solid #B38B59;
+            border-left: 1.5px solid #B38B59;
+            border-bottom-left-radius: 6px;
+        }
+        .cantoneira-br {
+            bottom: 13px;
+            right: 13px;
+            border-bottom: 1.5px solid #B38B59;
+            border-right: 1.5px solid #B38B59;
+            border-bottom-right-radius: 6px;
+        }
+        .item-servico-nail {
+            position: relative;
+            background: linear-gradient(135deg, rgba(255, 252, 248, 0.96) 0%, rgba(248, 239, 229, 0.94) 100%);
+            border: 1px solid #DEC8B0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -8px rgba(45, 31, 24, 0.22);
+        }
+        .preco-badge {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+        }
+        .splash-esmalte {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 50% 35%, rgba(201, 126, 107, 0.24), transparent 58%),
+                linear-gradient(160deg, #241C18 0%, #191310 55%, #261F1A 100%);
+            color: #FFFDF9;
+            animation: transicaoParaSite 1.2s cubic-bezier(0.22, 1, 0.36, 1) 3.8s forwards;
+        }
+        .splash-esmalte.encerrado {
+            display: none;
+            pointer-events: none;
+        }
+        .pincel-esmalte {
+            transform-origin: 70px 15px;
+            animation: pinceladaEsmalte 2s ease-in-out 0.15s forwards;
+        }
+        .traco-esmalte {
+            stroke-dasharray: 260;
+            stroke-dashoffset: 260;
+            animation: pintarTraco 1.45s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
+        }
+        .gota-esmalte {
+            transform-origin: 122px 86px;
+            opacity: 0;
+            animation: cairGota 1.1s ease-in 0.85s forwards;
+        }
+        .marca-km-anim {
+            opacity: 0;
+            transform: translateY(14px) scale(0.96);
+            animation: revelarStudioKM 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.55s forwards;
+        }
+        .barra-5s-fill {
+            width: 0%;
+            animation: encherBarra5s 3.75s linear 0.05s forwards;
+        }
+        @keyframes pinceladaEsmalte {
+            0% { transform: translate(-26px, -10px) rotate(-18deg); }
+            35% { transform: translate(8px, 6px) rotate(10deg); }
+            70% { transform: translate(24px, 2px) rotate(16deg); }
+            100% { transform: translate(12px, -4px) rotate(6deg); }
+        }
+        @keyframes pintarTraco {
+            0% { stroke-dashoffset: 260; }
+            100% { stroke-dashoffset: 0; }
+        }
+        @keyframes cairGota {
+            0% { opacity: 0; transform: translateY(-8px) scale(0.6); }
+            25% { opacity: 1; transform: translateY(0px) scale(1); }
+            85% { opacity: 1; transform: translateY(24px) scale(1.08); }
+            100% { opacity: 0; transform: translateY(32px) scale(0.7); }
+        }
+        @keyframes revelarStudioKM {
+            0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes encherBarra5s {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        @keyframes transicaoParaSite {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-28px) scale(1.03); }
+        }
+    </style>
+</head>
+<body class="cenario-nails text-[#1F1A17] font-sans antialiased p-3.5 sm:p-4 pb-16">
+
+    <div id="splash-km" class="splash-esmalte" aria-hidden="true">
+        <div class="w-full max-w-xs text-center flex flex-col items-center">
+            <svg class="w-44 h-36 overflow-visible mb-2" viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="pincel-esmalte">
+                    <rect x="64" y="6" width="12" height="24" rx="3" fill="#C99E6B"/>
+                    <rect x="65" y="30" width="10" height="10" rx="2" fill="#E7CBA9"/>
+                    <path d="M65.5 40 H74.5 L77 64 Q72.5 70 67.5 70 L63 64 Z" fill="#C97E6B"/>
+                    <path d="M68.5 42 V63" stroke="#F7C7BA" stroke-width="2" stroke-linecap="round"/>
+                </g>
+                <path class="gota-esmalte" d="M122 82 C122 82 115 91 115 96 A7 7 0 0 0 129 96 C129 91 122 82 122 82 Z" fill="#C97E6B"/>
+                <path class="traco-esmalte" d="M18 92 Q56 76 92 92 T162 88" stroke="#C97E6B" stroke-width="11" stroke-linecap="round"/>
+                <path class="traco-esmalte" d="M26 96 Q62 84 96 96 T154 93" stroke="#E7CBA9" stroke-width="3" stroke-linecap="round"/>
+                <g transform="translate(18, 22) rotate(-14)">
+                    <rect x="10" y="0" width="10" height="12" rx="2" fill="#4E3B30"/>
+                    <rect x="11.5" y="12" width="7" height="5" rx="1" fill="#C99E6B"/>
+                    <rect x="4" y="17" width="22" height="28" rx="6" fill="#7B8E4D" stroke="#E7CBA9" stroke-width="1.3"/>
+                    <line x1="9" y1="22" x2="9" y2="39" stroke="#FFFDF9" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <div class="marca-km-anim">
+                <span class="inline-block text-[10px] font-bold uppercase tracking-[0.26em] text-[#E2C6A8] border border-[#C59B6D]/45 bg-white/5 px-3 py-1 rounded-full mb-2">
+                    Nail Design • Alta Estética
+                </span>
+                <div class="font-serif text-4xl font-bold tracking-wide text-white leading-none">
+                    Studio <span class="italic text-[#B5C97B]">K&amp;M</span>
+                </div>
+                <p class="text-[11px] text-stone-300 mt-2 tracking-wide">
+                    Preparando sua experiência...
+                </p>
+            </div>
+            <div class="w-40 h-1 bg-white/15 rounded-full overflow-hidden mt-5">
+                <div class="barra-5s-fill h-full bg-gradient-to-r from-[#C99E6B] via-[#E7CBA9] to-[#8DA35B] rounded-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <svg class="fundo-ilustrado" viewBox="0 0 1200 1800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+            <pattern id="padrao-nails-rico" width="340" height="340" patternUnits="userSpaceOnUse">
+                <circle cx="38" cy="42" r="2.6" fill="#A67C52" fill-opacity="0.34"/>
+                <circle cx="54" cy="36" r="1.8" fill="#5F6F3A" fill-opacity="0.35"/>
+                <circle cx="296" cy="285" r="2.8" fill="#A67C52" fill-opacity="0.32"/>
+                <path d="M168 18 L171 27 L180 30 L171 33 L168 42 L165 33 L156 30 L165 27 Z" fill="#B38B59" fill-opacity="0.36"/>
+                <path d="M46 290 L48.5 297 L56 299.5 L48.5 302 L46 309 L43.5 302 L36 299.5 L43.5 297 Z" fill="#5F6F3A" fill-opacity="0.34"/>
+                <g transform="translate(46, 70) rotate(-14)" opacity="0.34">
+                    <rect x="13" y="0" width="14" height="19" rx="3" fill="#5A4337"/>
+                    <rect x="15" y="19" width="10" height="7" rx="1.5" fill="#C49A6C"/>
+                    <path d="M4 28 Q4 23 10 23 L26 23 Q32 23 32 28 L35 64 Q35 70 28 70 L8 70 Q1 70 1 64 Z" fill="#C97E6B" stroke="#5A4337" stroke-width="1.8"/>
+                    <rect x="7" y="35" width="22" height="22" rx="3" fill="#FFF8F3" fill-opacity="0.55"/>
+                    <line x1="11" y1="29" x2="11" y2="62" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+                </g>
+                <g transform="translate(26, 200) rotate(28)" opacity="0.33">
+                    <rect x="0" y="0" width="8" height="58" rx="4" fill="#6E5243"/>
+                    <rect x="0.5" y="58" width="7" height="11" rx="1.5" fill="#C49A6C"/>
+                    <path d="M1 69 L7 69 L5 88 Q4 91 3 88 Z" fill="#4D5B2E"/>
+                </g>
+                <g transform="translate(178, 42) rotate(10)" opacity="0.32">
+                    <path d="M10 48 L10 22 Q10 10 18 10 Q26 10 26 22 L26 48 Z" fill="#E3B9A4" stroke="#6E4F3F" stroke-width="1.7"/>
+                    <path d="M11.5 20 Q18 15.5 24.5 20" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M31 50 L31 16 Q31 4 39 4 Q47 4 47 16 L47 50 Z" fill="#E3B9A4" stroke="#6E4F3F" stroke-width="1.7"/>
+                    <path d="M32.5 14 Q39 9.5 45.5 14" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M52 52 L52 24 Q52 13 60 13 Q68 13 68 24 L68 52 Z" fill="#E3B9A4" stroke="#6E4F3F" stroke-width="1.7"/>
+                    <path d="M53.5 22 Q60 17.5 66.5 22" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+                    <path d="M8 48 Q38 43 70 52 L66 78 L12 78 Z" fill="#E3B9A4" stroke="#6E4F3F" stroke-width="1.7"/>
+                </g>
+                <g transform="translate(262, 62) rotate(18)" opacity="0.34">
+                    <path d="M18 78 Q14 40 24 6" fill="none" stroke="#4D5B2E" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="10" cy="56" rx="10" ry="5" transform="rotate(-32 10 56)" fill="#6D8043"/>
+                    <ellipse cx="30" cy="45" rx="10" ry="5" transform="rotate(28 30 45)" fill="#6D8043"/>
+                    <ellipse cx="12" cy="31" rx="9" ry="4.5" transform="rotate(-28 12 31)" fill="#6D8043"/>
+                    <ellipse cx="29" cy="20" rx="9" ry="4.5" transform="rotate(25 29 20)" fill="#6D8043"/>
+                </g>
+                <g transform="translate(245, 182) rotate(15)" opacity="0.34">
+                    <rect x="12" y="0" width="12" height="17" rx="3" fill="#4E3B30"/>
+                    <rect x="14" y="17" width="8" height="6" rx="1" fill="#C49A6C"/>
+                    <rect x="2" y="23" width="32" height="40" rx="9" fill="#7B8E4D" stroke="#445227" stroke-width="1.7"/>
+                    <circle cx="18" cy="43" r="8" fill="#FFFDF9" fill-opacity="0.45"/>
+                </g>
+                <g transform="translate(132, 232) rotate(-8)" opacity="0.30">
+                    <path d="M16 28 C16 28 3 19 3 10.5 C3 6.2 6.4 3 10.5 3 C13 3 15.1 4.2 16 6 C16.9 4.2 19 3 21.5 3 C25.6 3 29 6.2 29 10.5 C29 19 16 28 16 28 Z" fill="none" stroke="#A67C52" stroke-width="1.8"/>
+                </g>
+            </pattern>
+            <pattern id="decoracao-interna-bloco" width="170" height="170" patternUnits="userSpaceOnUse">
+                <g transform="translate(18, 20) rotate(-18)" stroke="#9C7348" stroke-width="1.35" fill="none">
+                    <rect x="7" y="0" width="8" height="7" rx="1.5"/>
+                    <rect x="4" y="7" width="14" height="18" rx="4"/>
+                    <line x1="4" y1="14" x2="18" y2="14"/>
+                </g>
+                <g transform="translate(115, 26) rotate(24)" stroke="#5F6F3A" stroke-width="1.35" fill="none" stroke-linecap="round">
+                    <rect x="0" y="0" width="6" height="34" rx="3"/>
+                    <line x1="1.5" y1="8" x2="4.5" y2="8"/>
+                    <line x1="1.5" y1="15" x2="4.5" y2="15"/>
+                    <line x1="1.5" y1="22" x2="4.5" y2="22"/>
+                </g>
+                <path d="M128 118 C128 118 119 128 119 134 A9 9 0 0 0 137 134 C137 128 128 118 128 118 Z" stroke="#9C7348" stroke-width="1.35" fill="none"/>
+                <path d="M46 116 L48 122 L54 124 L48 126 L46 132 L44 126 L38 124 L44 122 Z" fill="#5F6F3A"/>
+                <circle cx="88" cy="72" r="2" fill="#B38B59"/>
+            </pattern>
+        </defs>
+        <rect width="1200" height="1800" fill="url(#padrao-nails-rico)"/>
+    </svg>
+
+    <div class="conteudo-site max-w-xl mx-auto space-y-5">
+
+        <header class="bg-gradient-to-br from-[#241D19] via-[#1C1613] to-[#2B231D] text-[#F8F5F0] p-6 sm:p-9 rounded-3xl shadow-2xl relative overflow-hidden text-center border border-[#5A473A]">
+            <div class="absolute top-3.5 left-3.5 w-4 h-4 border-t-[1.5px] border-l-[1.5px] border-[#C59B6D]/70 rounded-tl-md"></div>
+            <div class="absolute top-3.5 right-3.5 w-4 h-4 border-t-[1.5px] border-r-[1.5px] border-[#C59B6D]/70 rounded-tr-md"></div>
+            <div class="absolute bottom-3.5 left-3.5 w-4 h-4 border-b-[1.5px] border-l-[1.5px] border-[#C59B6D]/70 rounded-bl-md"></div>
+            <div class="absolute bottom-3.5 right-3.5 w-4 h-4 border-b-[1.5px] border-r-[1.5px] border-[#C59B6D]/70 rounded-br-md"></div>
+
+            <div class="inline-flex items-center gap-1.5 bg-white/5 border border-[#C59B6D]/40 px-3.5 py-1.5 rounded-full mb-3">
+                <svg class="w-3.5 h-3.5 text-[#C59B6D] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2Z"/>
+                </svg>
+                <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#E2C6A8]">
+                    K&amp;M • Studio Nail Design
+                </span>
+            </div>
+
+            <h1 class="font-serif text-2xl sm:text-4xl font-bold leading-tight mt-1 text-white">
+                Suas mãos contam a sua história. <span class="italic text-[#B5C97B]">Deixe cada detalhe impecável.</span>
+            </h1>
+
+            <div class="ornamento-divisor">
+                <span class="w-2 h-2 rotate-45 bg-[#C59B6D] inline-block"></span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-md mx-auto mb-6">
+                Mais do que estética, um momento dedicado a você. Técnicas de alta durabilidade, acabamento natural e biossegurança rigorosa para elevar sua autoestima todos os dias.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                <a href="#agendar" class="bg-gradient-to-r from-[#67793E] to-[#4E5D2E] hover:from-[#586834] hover:to-[#414E25] text-white text-sm font-bold px-6 py-3 rounded-full transition shadow-lg border border-[#8DA35B]/40">
+                    Reservar Meu Horário
+                </a>
+                <a href="#servicos" class="bg-white/10 hover:bg-white/15 text-[#F5EBE1] border border-[#C59B6D]/35 text-sm font-semibold px-6 py-3 rounded-full transition">
+                    Conhecer Procedimentos
+                </a>
+            </div>
+        </header>
+
+        <section class="card-boutique p-5 sm:p-7 rounded-3xl">
+            <svg class="card-nail-art-bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#decoracao-interna-bloco)"/></svg>
+            <div class="cantoneira-tl"></div>
+            <div class="cantoneira-tr"></div>
+            <div class="cantoneira-bl"></div>
+            <div class="cantoneira-br"></div>
+
+            <div class="card-conteudo px-1.5 sm:px-2 flex flex-col sm:flex-row gap-4 sm:gap-5 items-center pt-1">
+                <div class="p-1.5 rounded-2xl bg-gradient-to-br from-[#D7B99B] via-[#EFE5DA] to-[#7B8E4D] shadow-md shrink-0 w-full max-w-[205px] sm:w-44">
+                    <img src="img/unha.jpg" alt="Resultado real do Studio K&M" class="w-full h-56 sm:h-52 object-cover rounded-xl bg-stone-200 block">
+                </div>
+
+                <div class="min-w-0 flex-1 w-full">
+                    <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#435027] bg-[#EBF1E0] border border-[#C8D6B0] px-3 py-1 rounded-full">
+                        <svg class="w-3 h-3 text-[#5F6F3A] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+                        </svg>
+                        Resultado Real de Bancada
+                    </div>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold mt-2 text-[#1F1A17] leading-snug">
+                        Acabamento limpo e brilho duradouro
+                    </h2>
+                    <p class="text-xs sm:text-sm text-stone-600 mt-1.5 leading-relaxed">
+                        Cutilagem precisa, nivelamento perfeito e produtos selecionados para garantir beleza sofisticada sem abrir mão da saúde das suas unhas.
+                    </p>
+                    <div class="mt-3 pt-2.5 border-t border-dashed border-[#D6BE9F] flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#7A6248]">
+                        <span>✦ Biossegurança</span>
+                        <span>✦ Alta Durabilidade</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="servicos" class="card-boutique p-5 sm:p-7 rounded-3xl">
+            <svg class="card-nail-art-bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#decoracao-interna-bloco)"/></svg>
+            <div class="cantoneira-tl"></div>
+            <div class="cantoneira-tr"></div>
+            <div class="cantoneira-bl"></div>
+            <div class="cantoneira-br"></div>
+
+            <div class="card-conteudo px-1.5 sm:px-2">
+                <div class="text-center mb-4 pt-1">
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-[#9E784E] bg-[#F7EFE4] border border-[#E2CCB2] px-3 py-0.5 rounded-full mb-1">Catálogo Oficial • K&amp;M</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#1F1A17]">Menu de Serviços</h2>
+                    <div class="ornamento-divisor !my-2">
+                        <span class="w-1.5 h-1.5 rotate-45 bg-[#B38B59] inline-block"></span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="item-servico-nail p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <div class="w-9 h-9 rounded-xl bg-[#EEF2E6] border border-[#C8D6B0] flex items-center justify-center text-[#4D5B2E] shrink-0 mt-0.5 shadow-inner">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10 3h4v4h-4z"/>
+                                    <path d="M12 7v2"/>
+                                    <path d="M8 10h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"/>
+                                    <path d="M6.5 14h11"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-bold text-sm text-[#1F1A17] leading-snug">Esmaltação em gel</h3>
+                                <p class="text-xs text-stone-500 leading-snug mt-0.5">Brilho espelhado, secagem imediata e durabilidade prolongada</p>
+                            </div>
+                        </div>
+                        <span class="preco-badge font-sans text-sm sm:text-base font-extrabold text-[#364120] bg-[#EEF2E6] px-3.5 py-1.5 rounded-xl border border-[#C6D5AC] self-start sm:self-center shrink-0">R$ 80,00</span>
+                    </div>
+
+                    <div class="item-servico-nail p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <div class="w-9 h-9 rounded-xl bg-[#EEF2E6] border border-[#C8D6B0] flex items-center justify-center text-[#4D5B2E] shrink-0 mt-0.5 shadow-inner">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+                                    <path d="M4 12l8 4.5 8-4.5"/>
+                                    <path d="M12 3v9"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-bold text-sm text-[#1F1A17] leading-snug">Banho de gel</h3>
+                                <p class="text-xs text-stone-500 leading-snug mt-0.5">Blindagem estrutural sobre a unha natural contra quebras</p>
+                            </div>
+                        </div>
+                        <span class="preco-badge font-sans text-sm sm:text-base font-extrabold text-[#364120] bg-[#EEF2E6] px-3.5 py-1.5 rounded-xl border border-[#C6D5AC] self-start sm:self-center shrink-0">R$ 90,00</span>
+                    </div>
+
+                    <div class="item-servico-nail p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <div class="w-9 h-9 rounded-xl bg-[#F5ECE0] border border-[#DEC7AC] flex items-center justify-center text-[#8F6D43] shrink-0 mt-0.5 shadow-inner">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                                    <path d="M15 5l4 4"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-bold text-sm text-[#1F1A17] leading-snug">Manicure tradicional</h3>
+                                <p class="text-xs text-stone-500 leading-snug mt-0.5">Corte, lixamento, cutilagem clássica e esmaltação impecável</p>
+                            </div>
+                        </div>
+                        <span class="preco-badge font-sans text-sm sm:text-base font-extrabold text-[#364120] bg-[#EEF2E6] px-3.5 py-1.5 rounded-xl border border-[#C6D5AC] self-start sm:self-center shrink-0">R$ 30,00</span>
+                    </div>
+
+                    <div class="item-servico-nail p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <div class="w-9 h-9 rounded-xl bg-[#EEF2E6] border border-[#C8D6B0] flex items-center justify-center text-[#4D5B2E] shrink-0 mt-0.5 shadow-inner">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 3.5C12 3.5 5.5 11.2 5.5 15.5a6.5 6.5 0 0 0 13 0C18.5 11.2 12 3.5 12 3.5z"/>
+                                    <path d="M9.5 15.5a2.5 2.5 0 0 0 2.5 2.5"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-bold text-sm text-[#1F1A17] leading-snug">Pedicure em gel</h3>
+                                <p class="text-xs text-stone-500 leading-snug mt-0.5">Cuidado completo para os pés com acabamento em gel</p>
+                            </div>
+                        </div>
+                        <span class="preco-badge font-sans text-sm sm:text-base font-extrabold text-[#364120] bg-[#EEF2E6] px-3.5 py-1.5 rounded-xl border border-[#C6D5AC] self-start sm:self-center shrink-0">R$ 65,00</span>
+                    </div>
+
+                    <div class="item-servico-nail p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <div class="w-9 h-9 rounded-xl bg-[#F5ECE0] border border-[#DEC7AC] flex items-center justify-center text-[#8F6D43] shrink-0 mt-0.5 shadow-inner">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 18L18 6"/>
+                                    <path d="M8.5 15.5l2 2"/>
+                                    <path d="M11 13l2 2"/>
+                                    <path d="M13.5 10.5l2 2"/>
+                                    <rect x="4" y="16" width="4" height="4" rx="1" transform="rotate(-45 4 16)"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-bold text-sm text-[#1F1A17] leading-snug">Pedicure tradicional</h3>
+                                <p class="text-xs text-stone-500 leading-snug mt-0.5">Higienização, cutilagem e esmaltação clássica nos pés</p>
+                            </div>
+                        </div>
+                        <span class="preco-badge font-sans text-sm sm:text-base font-extrabold text-[#364120] bg-[#EEF2E6] px-3.5 py-1.5 rounded-xl border border-[#C6D5AC] self-start sm:self-center shrink-0">R$ 30,00</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="agendar" class="card-boutique p-5 sm:p-7 rounded-3xl">
+            <svg class="card-nail-art-bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#decoracao-interna-bloco)"/></svg>
+            <div class="cantoneira-tl"></div>
+            <div class="cantoneira-tr"></div>
+            <div class="cantoneira-bl"></div>
+            <div class="cantoneira-br"></div>
+
+            <div class="card-conteudo px-1.5 sm:px-2">
+                <div class="text-center mb-4 pt-1">
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-[#9E784E] bg-[#F7EFE4] border border-[#E2CCB2] px-3 py-0.5 rounded-full mb-1">Reserva Personalizada</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#1F1A17]">Solicitar Atendimento</h2>
+                    <div class="ornamento-divisor !my-2">
+                        <span class="w-1.5 h-1.5 rotate-45 bg-[#B38B59] inline-block"></span>
+                    </div>
+                    <p class="text-xs text-stone-500 leading-relaxed">Escolha se quer apenas um serviço ou montar um combo, informe seu nome e deixe uma observação ou prazo limite.</p>
+                </div>
+
+                <form onsubmit="enviarZap(event)" class="space-y-4 text-sm">
+                    <div>
+                        <label class="block font-bold text-xs uppercase tracking-wider text-stone-700 mb-1.5">1. Quantidade de Procedimentos</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="btn-modo-1" onclick="alternarModoProcedimento('1')" class="p-3 rounded-2xl border-2 border-[#5F6F3A] bg-[#EEF2E6] text-[#252E15] font-bold text-xs sm:text-sm transition text-center">
+                                1 procedimento
+                            </button>
+                            <button type="button" id="btn-modo-combo" onclick="alternarModoProcedimento('combo')" class="p-3 rounded-2xl border-2 border-[#DEC8B0] bg-white/95 text-[#3D3128] font-bold text-xs sm:text-sm transition text-center hover:border-[#7B8E4D]">
+                                2+ procedimentos
+                            </button>
+                        </div>
+
+                        <div id="bloco-1-procedimento" class="mt-2.5">
+                            <select id="srv-unico" class="preco-badge w-full p-3.5 border-2 border-[#DEC8B0] focus:border-[#5F6F3A] outline-none rounded-2xl bg-white/95 text-[#1F1A17] font-semibold shadow-sm">
+                                <option value="Esmaltação em gel" data-preco="80">Esmaltação em gel — R$ 80,00</option>
+                                <option value="Banho de gel" data-preco="90">Banho de gel — R$ 90,00</option>
+                                <option value="Manicure tradicional" data-preco="30">Manicure tradicional — R$ 30,00</option>
+                                <option value="Pedicure em gel" data-preco="65">Pedicure em gel — R$ 65,00</option>
+                                <option value="Pedicure tradicional" data-preco="30">Pedicure tradicional — R$ 30,00</option>
+                            </select>
+                        </div>
+
+                        <div id="bloco-combo-procedimentos" class="hidden mt-2.5 space-y-2">
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/95 border-2 border-[#DEC8B0] hover:border-[#7B8E4D] cursor-pointer transition">
+                                <span class="flex items-center gap-2.5 min-w-0">
+                                    <input type="checkbox" name="srv_check" value="Esmaltação em gel" data-preco="80" onchange="atualizarTotalCombo()" class="w-4 h-4 accent-[#5F6F3A] rounded shrink-0">
+                                    <span class="font-semibold text-[#1F1A17] truncate">Esmaltação em gel</span>
+                                </span>
+                                <span class="preco-badge text-xs font-extrabold text-[#364120] bg-[#EEF2E6] px-2.5 py-1 rounded-lg border border-[#C6D5AC] shrink-0">R$ 80,00</span>
+                            </label>
+
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/95 border-2 border-[#DEC8B0] hover:border-[#7B8E4D] cursor-pointer transition">
+                                <span class="flex items-center gap-2.5 min-w-0">
+                                    <input type="checkbox" name="srv_check" value="Banho de gel" data-preco="90" onchange="atualizarTotalCombo()" class="w-4 h-4 accent-[#5F6F3A] rounded shrink-0">
+                                    <span class="font-semibold text-[#1F1A17] truncate">Banho de gel</span>
+                                </span>
+                                <span class="preco-badge text-xs font-extrabold text-[#364120] bg-[#EEF2E6] px-2.5 py-1 rounded-lg border border-[#C6D5AC] shrink-0">R$ 90,00</span>
+                            </label>
+
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/95 border-2 border-[#DEC8B0] hover:border-[#7B8E4D] cursor-pointer transition">
+                                <span class="flex items-center gap-2.5 min-w-0">
+                                    <input type="checkbox" name="srv_check" value="Manicure tradicional" data-preco="30" onchange="atualizarTotalCombo()" class="w-4 h-4 accent-[#5F6F3A] rounded shrink-0">
+                                    <span class="font-semibold text-[#1F1A17] truncate">Manicure tradicional</span>
+                                </span>
+                                <span class="preco-badge text-xs font-extrabold text-[#364120] bg-[#EEF2E6] px-2.5 py-1 rounded-lg border border-[#C6D5AC] shrink-0">R$ 30,00</span>
+                            </label>
+
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/95 border-2 border-[#DEC8B0] hover:border-[#7B8E4D] cursor-pointer transition">
+                                <span class="flex items-center gap-2.5 min-w-0">
+                                    <input type="checkbox" name="srv_check" value="Pedicure em gel" data-preco="65" onchange="atualizarTotalCombo()" class="w-4 h-4 accent-[#5F6F3A] rounded shrink-0">
+                                    <span class="font-semibold text-[#1F1A17] truncate">Pedicure em gel</span>
+                                </span>
+                                <span class="preco-badge text-xs font-extrabold text-[#364120] bg-[#EEF2E6] px-2.5 py-1 rounded-lg border border-[#C6D5AC] shrink-0">R$ 65,00</span>
+                            </label>
+
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/95 border-2 border-[#DEC8B0] hover:border-[#7B8E4D] cursor-pointer transition">
+                                <span class="flex items-center gap-2.5 min-w-0">
+                                    <input type="checkbox" name="srv_check" value="Pedicure tradicional" data-preco="30" onchange="atualizarTotalCombo()" class="w-4 h-4 accent-[#5F6F3A] rounded shrink-0">
+                                    <span class="font-semibold text-[#1F1A17] truncate">Pedicure tradicional</span>
+                                </span>
+                                <span class="preco-badge text-xs font-extrabold text-[#364120] bg-[#EEF2E6] px-2.5 py-1 rounded-lg border border-[#C6D5AC] shrink-0">R$ 30,00</span>
+                            </label>
+
+                            <div class="p-3 rounded-2xl bg-[#F7EFE4] border border-[#DEC8B0] flex items-center justify-between gap-2">
+                                <span id="resumo-combo-qtd" class="text-xs font-semibold text-[#5C4938]">Marque 2 ou mais opções</span>
+                                <span id="resumo-combo-total" class="preco-badge text-sm font-extrabold text-[#364120]">Total: R$ 0,00</span>
+                            </div>
+                        </div>
+
+                        <p id="erro-combo" class="hidden text-xs font-semibold text-red-700 mt-1.5"></p>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-xs uppercase tracking-wider text-stone-700 mb-1.5">2. Seu Nome</label>
+                        <input type="text" id="nome" placeholder="Digite seu nome completo" required class="w-full p-3.5 border-2 border-[#DEC8B0] focus:border-[#5F6F3A] outline-none rounded-2xl bg-white/95 shadow-sm">
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap justify-between items-center gap-1 mb-1.5">
+                            <label for="nota" class="font-bold text-xs uppercase tracking-wider text-stone-700">3. Observação, Prazo ou Urgência</label>
+                            <span class="text-[11px] font-medium text-[#8F6D43]">Opcional</span>
+                        </div>
+                        <textarea id="nota" rows="3" placeholder="Ex: Preciso urgente para um casamento até dia 19 de janeiro, ou prefiro atendimento após as 17h..." class="w-full p-3.5 border-2 border-[#DEC8B0] focus:border-[#5F6F3A] outline-none rounded-2xl bg-white/95 resize-none leading-relaxed shadow-sm"></textarea>
+
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <button type="button" onclick="aplicarNota('Preciso urgente para um evento/casamento até o dia ')" class="text-[11px] bg-[#EBF1E0] hover:bg-[#DCE6CA] text-[#364120] border border-[#C6D5AC] font-bold px-3 py-1.5 rounded-full transition">
+                                ✦ Urgência / Evento
+                            </button>
+                            <button type="button" onclick="aplicarNota('Tenho preferência por atendimento no período da tarde')" class="text-[11px] bg-[#F5EDE4] hover:bg-[#EADDCB] text-[#3D3128] border border-[#DECDBB] font-semibold px-3 py-1.5 rounded-full transition">
+                                ✦ Prefiro à tarde
+                            </button>
+                            <button type="button" onclick="aplicarNota('Preciso remover esmaltação antiga antes do procedimento')" class="text-[11px] bg-[#F5EDE4] hover:bg-[#EADDCB] text-[#3D3128] border border-[#DECDBB] font-semibold px-3 py-1.5 rounded-full transition">
+                                ✦ Remoção prévia
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-[#67793E] to-[#4A592B] hover:from-[#576734] hover:to-[#3E4B23] text-white font-bold py-3.5 px-4 rounded-2xl transition shadow-lg mt-2 flex items-center justify-center gap-2 text-center leading-snug border border-[#8DA35B]/40">
+                        <span>enviar pedido no Whatsapp</span>
+                        <span>→</span>
+                    </button>
+
+                    <div id="aviso-pedido-zap" class="hidden p-3.5 rounded-2xl bg-[#EEF3E5] border border-[#7B8E4D] text-[#252E15] text-xs leading-relaxed shadow-sm">
+                        <p class="font-bold text-[#364120]">Uau, que escolha incrível! ✨</p>
+                        <p class="mt-0.5">Agora, aguarde a Nail Designer atender o seu pedido! Obrigado pela compreensão!</p>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="card-boutique p-5 sm:p-7 rounded-3xl border-2 border-[#67793E]">
+            <svg class="card-nail-art-bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#decoracao-interna-bloco)"/></svg>
+            <div class="cantoneira-tl"></div>
+            <div class="cantoneira-tr"></div>
+            <div class="cantoneira-bl"></div>
+            <div class="cantoneira-br"></div>
+
+            <div class="card-conteudo px-1.5 sm:px-2 pt-1">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#5F6F3A] block">Atendimento Direto • K&amp;M</span>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#252E15] leading-tight">WhatsApp e Endereço</h2>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-[#EEF2E6] border border-[#C7D5AE] flex items-center justify-center text-[#4D5B2E] shadow-sm shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    <a href="https://wa.me/5545999863011" target="_blank" class="item-servico-nail hover:bg-white p-4 rounded-2xl border border-[#C7D5AE] transition block min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-[#8F6D43] block mb-1">WhatsApp (Zap)</span>
+                        <span class="preco-badge font-bold text-[#1F1A17] text-base block break-words">(45) 99986-3011</span>
+                        <span class="text-[11px] font-semibold text-[#5F6F3A] mt-1 inline-block">Toque para conversar →</span>
+                    </a>
+
+                    <a href="https://maps.app.goo.gl/4VbHWAkcFXX11qrE8?g_st=ai" target="_blank" class="item-servico-nail hover:bg-white p-4 rounded-2xl border border-[#C7D5AE] transition block min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-[#8F6D43] block mb-1">Endereço do Studio K&amp;M</span>
+                        <span class="preco-badge font-bold text-[#1F1A17] text-sm block leading-relaxed break-words">R. Imbaú, 217 — Campo da Baixada, Capitão Leônidas Marques - PR, 85790-000</span>
+                        <span class="text-[11px] font-semibold text-[#5F6F3A] mt-1.5 inline-block">Abrir no Google Maps →</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center text-xs text-[#4F433C] font-medium pt-2 px-2">
+            © 2026 Studio K&amp;M Nail Design — Todos os direitos reservados.
+        </footer>
+
+    </div>
+
+    <script>
+        const ZAP = "5545999863011";
+        let modoAtual = "1";
+        let ultimoAtalhoNota = "";
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const splash = document.getElementById("splash-km");
+            if (splash) {
+                setTimeout(() => {
+                    splash.classList.add("encerrado");
+                }, 5000);
+            }
+            atualizarTotalCombo();
+        });
+
+        function formatarBRL(valor) {
+            return valor.toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            });
+        }
+
+        function alternarModoProcedimento(modo) {
+            modoAtual = modo;
+            const btn1 = document.getElementById("btn-modo-1");
+            const btnCombo = document.getElementById("btn-modo-combo");
+            const bloco1 = document.getElementById("bloco-1-procedimento");
+            const blocoCombo = document.getElementById("bloco-combo-procedimentos");
+            const erroEl = document.getElementById("erro-combo");
+
+            if (erroEl) erroEl.classList.add("hidden");
+
+            if (modo === "1") {
+                btn1.className = "p-3 rounded-2xl border-2 border-[#5F6F3A] bg-[#EEF2E6] text-[#252E15] font-bold text-xs sm:text-sm transition text-center";
+                btnCombo.className = "p-3 rounded-2xl border-2 border-[#DEC8B0] bg-white/95 text-[#3D3128] font-bold text-xs sm:text-sm transition text-center hover:border-[#7B8E4D]";
+                bloco1.classList.remove("hidden");
+                blocoCombo.classList.add("hidden");
+            } else {
+                btnCombo.className = "p-3 rounded-2xl border-2 border-[#5F6F3A] bg-[#EEF2E6] text-[#252E15] font-bold text-xs sm:text-sm transition text-center";
+                btn1.className = "p-3 rounded-2xl border-2 border-[#DEC8B0] bg-white/95 text-[#3D3128] font-bold text-xs sm:text-sm transition text-center hover:border-[#7B8E4D]";
+                bloco1.classList.add("hidden");
+                blocoCombo.classList.remove("hidden");
+                atualizarTotalCombo();
+            }
+        }
+
+        function obterSelecionadosCombo() {
+            const checks = Array.from(document.querySelectorAll('input[name="srv_check"]:checked'));
+            return checks.map((cb) => ({
+                nome: cb.value,
+                preco: Number(cb.dataset.preco) || 0
+            }));
+        }
+
+        function atualizarTotalCombo() {
+            const itens = obterSelecionadosCombo();
+            const qtdEl = document.getElementById("resumo-combo-qtd");
+            const totalEl = document.getElementById("resumo-combo-total");
+            const erroEl = document.getElementById("erro-combo");
+
+            const total = itens.reduce((acc, item) => acc + item.preco, 0);
+
+            if (itens.length === 0) {
+                if (qtdEl) qtdEl.textContent = "Marque 2 ou mais opções";
+            } else if (itens.length === 1) {
+                if (qtdEl) qtdEl.textContent = "1 marcado (marque +1 para combo)";
+            } else {
+                if (qtdEl) qtdEl.textContent = "Combo com " + itens.length + " procedimentos";
+            }
+
+            if (totalEl) {
+                totalEl.textContent = "Total: " + formatarBRL(total);
+            }
+
+            if (itens.length >= 2 && erroEl) {
+                erroEl.classList.add("hidden");
+            }
+        }
+
+        function aplicarNota(textoBase) {
+            const campo = document.getElementById("nota");
+            const atual = campo.value.trim();
+
+            if (atual === textoBase.trim() && ultimoAtalhoNota === textoBase) {
+                campo.focus();
+                return;
+            }
+
+            campo.value = textoBase;
+            ultimoAtalhoNota = textoBase;
+            campo.focus();
+        }
+
+        function enviarZap(e) {
+            e.preventDefault();
+            const erroEl = document.getElementById("erro-combo");
+            const n = document.getElementById("nome").value.trim();
+            const nota = document.getElementById("nota").value.trim();
+            const aviso = document.getElementById("aviso-pedido-zap");
+
+            let blocoServicoMsg = "";
+
+            if (modoAtual === "1") {
+                const selectEl = document.getElementById("srv-unico");
+                const opt = selectEl.options[selectEl.selectedIndex];
+                const nomeSrv = opt.value;
+                const precoSrv = Number(opt.dataset.preco) || 0;
+                blocoServicoMsg = "*Serviço:* " + nomeSrv + " (" + formatarBRL(precoSrv) + ")";
+            } else {
+                const itens = obterSelecionadosCombo();
+                if (itens.length < 2) {
+                    if (erroEl) {
+                        erroEl.textContent = "Selecione pelo menos 2 procedimentos para montar um combo.";
+                        erroEl.classList.remove("hidden");
+                    }
+                    return;
+                }
+                const total = itens.reduce((acc, item) => acc + item.preco, 0);
+                const listaFormatada = itens
+                    .map((item) => "• " + item.nome + " (" + formatarBRL(item.preco) + ")")
+                    .join("\n");
+                blocoServicoMsg =
+                    "*Combo (" + itens.length + " procedimentos):*\n" +
+                    listaFormatada +
+                    "\n*Total estimado:* " +
+                    formatarBRL(total);
+            }
+
+            if (aviso) {
+                aviso.classList.remove("hidden");
+            }
+
+            let msg = "Olá! Gostaria de verificar disponibilidade no Studio K&M para:\n\n" + blocoServicoMsg + "\n*Nome:* " + n;
+            if (nota) {
+                msg += "\n*Observação/Urgência:* " + nota;
+            } else {
+                msg += "\n*Observação/Urgência:* Sem urgência específica, aguardo horários disponíveis.";
+            }
+
+            window.open("https://wa.me/" + ZAP + "?text=" + encodeURIComponent(msg), "_blank");
+        }
+    </script>
+</body>
+</html>
